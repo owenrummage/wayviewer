@@ -12,6 +12,7 @@
 #include <iostream>
 #include <memory>
 #include <stdexcept>
+#include <unordered_map>
 
 namespace wayviewer {
 namespace {
@@ -189,6 +190,7 @@ int runViewer(int argc, char** argv)
     int buttonMask = 0;
     bool running = true;
     bool needsRender = true;
+    std::unordered_map<SDL_Scancode, std::uint32_t> pressedKeys;
 
     while (running && state.connected) {
         const int inputRemoteW = state.width;
@@ -216,7 +218,21 @@ int runViewer(int argc, char** argv)
             case SDL_KEYDOWN:
             case SDL_KEYUP:
                 if (!options.viewOnly) {
-                    const auto key = mapSdlKey(event.key.keysym.sym);
+                    std::uint32_t key = 0;
+                    if (event.type == SDL_KEYDOWN) {
+                        key = mapSdlKey(event.key.keysym);
+                        if (!event.key.repeat && key != 0) {
+                            pressedKeys[event.key.keysym.scancode] = key;
+                        }
+                    } else {
+                        const auto found = pressedKeys.find(event.key.keysym.scancode);
+                        if (found != pressedKeys.end()) {
+                            key = found->second;
+                            pressedKeys.erase(found);
+                        } else {
+                            key = mapSdlKey(event.key.keysym);
+                        }
+                    }
                     if (key != 0) {
                         SendKeyEvent(client.get(), key, event.type == SDL_KEYDOWN);
                     }

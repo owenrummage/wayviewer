@@ -25,5 +25,6 @@ struct Options {
 
 Options parseArgs(int argc, char** argv);
 void promptForMissingOptions(Options& options);
+void parseTarget(Options& options, const std::string& target);
 
 }

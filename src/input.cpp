@@ -7,12 +7,72 @@
 
 namespace wayviewer {
 
-std::uint32_t mapSdlKey(SDL_Keycode key)
+namespace {
+
+char shiftedAscii(SDL_Keycode key)
 {
+    switch (key) {
+    case SDLK_1: return '!';
+    case SDLK_2: return '@';
+    case SDLK_3: return '#';
+    case SDLK_4: return '$';
+    case SDLK_5: return '%';
+    case SDLK_6: return '^';
+    case SDLK_7: return '&';
+    case SDLK_8: return '*';
+    case SDLK_9: return '(';
+    case SDLK_0: return ')';
+    case SDLK_MINUS: return '_';
+    case SDLK_EQUALS: return '+';
+    case SDLK_LEFTBRACKET: return '{';
+    case SDLK_RIGHTBRACKET: return '}';
+    case SDLK_BACKSLASH: return '|';
+    case SDLK_SEMICOLON: return ':';
+    case SDLK_QUOTE: return '"';
+    case SDLK_COMMA: return '<';
+    case SDLK_PERIOD: return '>';
+    case SDLK_SLASH: return '?';
+    case SDLK_BACKQUOTE: return '~';
+    default: return 0;
+    }
+}
+
+std::uint32_t printableKeySym(const SDL_Keysym& keysym)
+{
+    const SDL_Keycode key = keysym.sym;
+    const bool shift = (keysym.mod & KMOD_SHIFT) != 0;
+    const bool caps = (keysym.mod & KMOD_CAPS) != 0;
+
+    if (key >= SDLK_a && key <= SDLK_z) {
+        if (shift != caps) {
+            return static_cast<std::uint32_t>('A' + (key - SDLK_a));
+        }
+        return static_cast<std::uint32_t>('a' + (key - SDLK_a));
+    }
+
+    if (shift) {
+        const char shifted = shiftedAscii(key);
+        if (shifted != 0) {
+            return static_cast<std::uint32_t>(shifted);
+        }
+    }
+
     if (key >= 0x20 && key <= 0x7e) {
         return static_cast<std::uint32_t>(key);
     }
 
+    return 0;
+}
+
+}
+
+std::uint32_t mapSdlKey(const SDL_Keysym& keysym)
+{
+    if (const std::uint32_t printable = printableKeySym(keysym)) {
+        return printable;
+    }
+
+    const SDL_Keycode key = keysym.sym;
     switch (key) {
     case SDLK_BACKSPACE: return XK_BackSpace;
     case SDLK_TAB: return XK_Tab;
