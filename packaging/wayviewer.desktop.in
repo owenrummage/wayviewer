@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=wayviewer
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/wayviewer
+Terminal=false
+Categories=Network;RemoteAccess;
+Keywords=VNC;Remote;Desktop;Wayland;
